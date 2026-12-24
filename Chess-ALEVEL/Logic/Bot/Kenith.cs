@@ -12,7 +12,7 @@ namespace Game.Logic.Bot
             { Pieces.KNIGHT, 320  },
             { Pieces.BISHOP, 330  },
             { Pieces.ROOK,   500  },
-            { Pieces.QUEEN,  900  },
+            { Pieces.QUEEN,  2000  },
             { Pieces.KING,   20000 }
         };
 
