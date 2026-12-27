@@ -3,10 +3,14 @@ namespace Game.Logic.Bot
     public class Minimax
     {
         public static int deepestExtra = 0;
+        public static DateTime Deadline = DateTime.MaxValue;
 
         public static int RunMinimax(Board board, int depth, int alpha, int beta, char sideToMove)
         {
             var allMoves = Game.GenerateAllLegalMoves(sideToMove, board);
+            
+            if (DateTime.UtcNow > Deadline)
+                throw new TimeoutException();
 
             if (allMoves.Count == 0)
             {
@@ -16,7 +20,7 @@ namespace Game.Logic.Bot
             }
 
             if (depth == 0)
-                return Quiescence(board, alpha, beta, sideToMove);
+                return Quiescence(board, alpha, beta, sideToMove, 0, allMoves);
 
             var orderedMoves = OrderMoves.OrderMovesList(allMoves, board);
             
@@ -49,11 +53,14 @@ namespace Game.Logic.Bot
             return maxScore;
         }
 
-        public static int Quiescence(Board board, int alpha, int beta, char sideToMove, int extra = 0)
+        public static int Quiescence(Board board, int alpha, int beta, char sideToMove, int extra = 0, List<Move.MoveInfo> allMoves = null)
         {
             if (extra > deepestExtra)
                 deepestExtra = extra;
-
+            
+            if (DateTime.UtcNow > Deadline)
+                throw new TimeoutException();
+            
             int maxScore = Eval.EvaluatePosition(board, sideToMove);
 
             if (maxScore >= beta)
@@ -61,7 +68,10 @@ namespace Game.Logic.Bot
             if (maxScore > alpha)
                 alpha = maxScore;
 
-            var captures = Game.GenerateAllLegalMoves(sideToMove, board).FindAll(move =>
+            if (allMoves == null)
+                allMoves = Game.GenerateAllLegalMoves(sideToMove, board);
+
+            var captures = allMoves.FindAll(move =>
                 move.moveType == Move.MoveType.Capture ||
                 move.moveType == Move.MoveType.PromotionCapture ||
                 move.moveType == Move.MoveType.EnPassant);

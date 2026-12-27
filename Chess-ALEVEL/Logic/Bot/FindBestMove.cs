@@ -2,43 +2,60 @@ namespace Game.Logic.Bot
 {
     public class FindBestMove
     {
-        public static Move.MoveInfo FindBestMoveNow(char sideToMove, Board board)
+        //change here
+        public static Move.MoveInfo FindBestMoveNow(char sideToMove, Board board, int timeMs = 4000)
         {
             var allMoves = Game.GenerateAllLegalMoves(sideToMove, board);
+
             if (allMoves.Count == 0) 
                 return null;
 
-            int searchDepth = GetAdaptiveDepth.GetDepth(board, allMoves.Count);
-            
             var orderedMoves = OrderMoves.OrderMovesList(allMoves, board);
+            Move.MoveInfo bestMove = orderedMoves[0];
 
-            Move.MoveInfo bestMove = null;
-            
-            int bestScore = -int.MaxValue;
-            int alpha = -int.MaxValue;
-            int beta = int.MaxValue;
+            char opponentSide = sideToMove == 'w' ? 'b' : 'w';
+            DateTime endTime = DateTime.UtcNow.AddMilliseconds(timeMs);
 
-            for (int i = 0; i < orderedMoves.Count; i++)
+            try
             {
-                Board tempBoard = board.Clone();
-                ApplyMove.ApplyMoveToBoard(tempBoard, orderedMoves[i]);
-                
-                char opponentSide = sideToMove == 'w' ? 'b' : 'w';
-                Minimax.deepestExtra = 0;
-                int score = -Minimax.RunMinimax(tempBoard, searchDepth - 1, -beta, -alpha, opponentSide);
-
-                if (score > bestScore)
+                for (int depth = 1; depth <= Kenith.MAX_DEPTH; depth++)
                 {
-                    bestScore = score;
-                    bestMove = orderedMoves[i];
-                }
-                if (score > alpha) 
-                    alpha = score;
-                
-                // debug
-                Console.WriteLine($" depth {searchDepth} deepest {searchDepth + Minimax.deepestExtra} moves {allMoves.Count} score {score}");
-            }
+                    Minimax.Deadline = depth == 1 ? DateTime.MaxValue : endTime;
+                    Minimax.deepestExtra = 0;
 
+                    Move.MoveInfo depthBestMove = null;
+                    int bestScore = -int.MaxValue;
+                    int alpha = -int.MaxValue;
+                    int beta = int.MaxValue;
+
+                    for (int i = 0; i < orderedMoves.Count; i++)
+                    {
+                        Board tempBoard = board.Clone();
+                        ApplyMove.ApplyMoveToBoard(tempBoard, orderedMoves[i]);
+
+                        int score = -Minimax.RunMinimax(tempBoard, depth - 1, -beta, -alpha, opponentSide);
+
+                        if (score > bestScore)
+                        {
+                            bestScore = score;
+                            depthBestMove = orderedMoves[i];
+                        }
+                        if (score > alpha) 
+                            alpha = score;
+                    }
+
+                    bestMove = depthBestMove;
+                    
+                    orderedMoves.Remove(bestMove);
+                    orderedMoves.Insert(0, bestMove);
+
+                    // debug
+                    Console.WriteLine($" depth {depth} deepest {depth + Minimax.deepestExtra} score {bestScore}");
+                }
+            }
+            catch (TimeoutException) { }
+
+            Minimax.Deadline = DateTime.MaxValue;
             return bestMove;
         }
     }
