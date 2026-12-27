@@ -34,7 +34,7 @@ namespace Game.Logic
                 Pieces.BLACK * Pieces.ROOK => '♜',
                 Pieces.BLACK * Pieces.QUEEN => '♛',
                 Pieces.BLACK * Pieces.KING => '♚',
-                _ => '·'
+                _ => '•'
             };
         }
     }

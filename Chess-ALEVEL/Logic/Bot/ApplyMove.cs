@@ -6,11 +6,7 @@ namespace Game.Logic.Bot
         {
             int movingPiece = board.gameBoard[move.from];
 
-            for (int i = 0; i < 64; i++)
-            {
-                if (Math.Abs(board.gameBoard[i]) == Pieces.EN_PASSANT_MARKER)
-                    board.gameBoard[i] = Pieces.NO_PIECE;
-            }
+            board.enPassantSquare = -1;
 
             if (move.moveType == Move.MoveType.Castle)
             {
@@ -49,9 +45,10 @@ namespace Game.Logic.Bot
 
             if (move.moveType == Move.MoveType.DoubleMove)
             {
-                int enPassantSquare = PieceHelpers.IsWhite(movingPiece) ? move.to - 8 : move.to + 8;
-                
-                board.gameBoard[enPassantSquare] = PieceHelpers.IsWhite(movingPiece) ? Pieces.EN_PASSANT_MARKER : Pieces.BLACK * Pieces.EN_PASSANT_MARKER;
+                board.enPassantSquare = PieceHelpers.IsWhite(movingPiece) ? move.to - 8 : move.to + 8;
+                // int enPassantSquare = PieceHelpers.IsWhite(movingPiece) ? move.to - 8 : move.to + 8;
+                //
+                // board.gameBoard[enPassantSquare] = PieceHelpers.IsWhite(movingPiece) ? Pieces.EN_PASSANT_MARKER : Pieces.BLACK * Pieces.EN_PASSANT_MARKER;
             }
         }
     }

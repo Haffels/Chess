@@ -5,7 +5,7 @@ namespace Game.Logic
     public class MakingMoves : MainGame
     {
         public static char sideToMove = 'w';
-        private static int enPassantSquare = -1;
+        // private static int enPassantSquare = -1;
         private static bool whiteKingMoved = false;
         private static bool blackKingMoved = false;
         private static bool whiteKingsideRookMoved = false;
@@ -198,11 +198,7 @@ namespace Game.Logic
                     blackKingsideRookMoved = true;
             }
 
-            if (enPassantSquare != -1)
-            {
-                board.gameBoard[enPassantSquare] = Pieces.NO_PIECE; 
-                enPassantSquare = -1;
-            }
+            board.enPassantSquare = -1;
 
             if (move.moveType == Move.MoveType.Castle)
             {
@@ -232,8 +228,8 @@ namespace Game.Logic
 
             if (move.moveType == Move.MoveType.DoubleMove)
             {
-                enPassantSquare = PieceHelpers.IsWhite(movingPiece) ? move.to - 8 : move.to + 8;
-                board.gameBoard[enPassantSquare] = PieceHelpers.IsWhite(movingPiece) ? Pieces.EN_PASSANT_MARKER : Pieces.BLACK * Pieces.EN_PASSANT_MARKER;
+                board.enPassantSquare = PieceHelpers.IsWhite(movingPiece) ? move.to - 8 : move.to + 8;
+                // board.gameBoard[board.enPassantSquare] = PieceHelpers.IsWhite(movingPiece) ? Pieces.EN_PASSANT_MARKER : Pieces.BLACK * Pieces.EN_PASSANT_MARKER;
             }
 
             Game.RecordMove(board, move, isPawnMove, isCapture);

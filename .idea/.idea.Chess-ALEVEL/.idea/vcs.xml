@@ -2,12 +2,7 @@
 <project version="4">
   <component name="VcsDirectoryMappings">
     <mapping directory="$PROJECT_DIR$" vcs="Git" />
-    <mapping directory="$PROJECT_DIR$/../../C:C++/Binary-Search" vcs="Git" />
-    <mapping directory="$PROJECT_DIR$/../../C:C++/ChessC++" vcs="Git" />
-    <mapping directory="$PROJECT_DIR$/../../C:C++/Fluid-Sim" vcs="Git" />
-    <mapping directory="$PROJECT_DIR$/../../C:C++/Galaxy-Sim" vcs="Git" />
-    <mapping directory="$PROJECT_DIR$/../../C:C++/Havlock" vcs="Git" />
-    <mapping directory="$PROJECT_DIR$/../../C:C++/Mini-Physics-ASCII" vcs="Git" />
-    <mapping directory="$PROJECT_DIR$/../../C:C++/Quick-Log" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/../lichess-bot" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/../../Swift/Rook" vcs="Git" />
   </component>
 </project>

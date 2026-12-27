@@ -14,8 +14,8 @@ namespace Game.Logic.Bot
 
             Move.MoveInfo bestMove = null;
             
-            int bestScore = int.MinValue;
-            int alpha = int.MinValue;
+            int bestScore = -int.MaxValue;
+            int alpha = -int.MaxValue;
             int beta = int.MaxValue;
 
             for (int i = 0; i < orderedMoves.Count; i++)
@@ -24,6 +24,7 @@ namespace Game.Logic.Bot
                 ApplyMove.ApplyMoveToBoard(tempBoard, orderedMoves[i]);
                 
                 char opponentSide = sideToMove == 'w' ? 'b' : 'w';
+                Minimax.deepestExtra = 0;
                 int score = -Minimax.RunMinimax(tempBoard, searchDepth - 1, -beta, -alpha, opponentSide);
 
                 if (score > bestScore)
@@ -35,7 +36,7 @@ namespace Game.Logic.Bot
                     alpha = score;
                 
                 // debug
-                // Console.WriteLine($" depth {searchDepth} moves {allMoves.Count} score {score}");
+                Console.WriteLine($" depth {searchDepth} deepest {searchDepth + Minimax.deepestExtra} moves {allMoves.Count} score {score}");
             }
 
             return bestMove;

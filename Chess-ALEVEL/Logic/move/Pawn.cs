@@ -10,7 +10,7 @@ namespace Game.Logic
             this.isPawnWhite = isPawnWhite;
         }
 
-        public List<MoveInfo> GenerateLegalMoves(int[] board, int currentPos)
+        public List<MoveInfo> GenerateLegalMoves(int[] board, int currentPos, int enPassantSquare)
         {
             legalMoves.Clear();
 
@@ -46,8 +46,10 @@ namespace Game.Logic
 
             if (currentRank == enPassantRank)
             {
-                bool leftIsEnPassant  = isPawnWhite ? board[captureLeft]  == Pieces.BLACK * Pieces.EN_PASSANT_MARKER : board[captureLeft]  == Pieces.EN_PASSANT_MARKER;
-                bool rightIsEnPassant = isPawnWhite ? board[captureRight] == Pieces.BLACK * Pieces.EN_PASSANT_MARKER : board[captureRight] == Pieces.EN_PASSANT_MARKER;
+                bool leftIsEnPassant = captureLeft == enPassantSquare;
+                bool rightIsEnPassant = captureRight == enPassantSquare;
+                // bool leftIsEnPassant  = isPawnWhite ? board[captureLeft]  == Pieces.BLACK * Pieces.EN_PASSANT_MARKER : board[captureLeft]  == Pieces.EN_PASSANT_MARKER;
+                // bool rightIsEnPassant = isPawnWhite ? board[captureRight] == Pieces.BLACK * Pieces.EN_PASSANT_MARKER : board[captureRight] == Pieces.EN_PASSANT_MARKER;
 
                 if (currentFile > 0 && captureLeft >= 0 && captureLeft < 64 && leftIsEnPassant)
                     legalMoves.Add(new MoveInfo(currentPos, captureLeft, MoveType.EnPassant));

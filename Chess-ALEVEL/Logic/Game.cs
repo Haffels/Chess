@@ -114,7 +114,7 @@ namespace Game.Logic
 
         public static List<Move.MoveInfo> GetLegalMovesForPiece(char sideToMove, Board board, int pieceIndex)
         {
-            var moves = MovePieces.GetLegalMoves(board.gameBoard, pieceIndex);
+            var moves = MovePieces.GetLegalMoves(board.gameBoard, pieceIndex, board.enPassantSquare);
             var legalMoves = new List<Move.MoveInfo>();
 
             for (int i = 0; i < moves.Count; i++)
