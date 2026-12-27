@@ -3,11 +3,10 @@ namespace Game.Logic.Bot
     public class Minimax
     {
         public static int deepestExtra = 0;
-        // positions in the line currently being searched
         private static HashSet<ulong> searchPath = new HashSet<ulong>();
         public static DateTime Deadline = DateTime.MaxValue;
 
-        public static int RunMinimax(Board board, int depth, int alpha, int beta, char sideToMove, int ply = 1)
+        public static int RunMinimax(Board board, int depth, int alpha, int beta, char sideToMove, int ply = 1, bool allowNull = true)
         {
             if (DateTime.UtcNow > Deadline)
                 throw new TimeoutException();
@@ -37,6 +36,29 @@ namespace Game.Logic.Bot
                 }
             }
 
+            char opponent = sideToMove == 'w' ? 'b' : 'w';
+            bool inCheck = depth >= 3 && Game.IsKingInCheck(sideToMove, board);
+
+            // null move: if passing is still good enough to beat beta, a real move will be too.
+            // not used in check, or with only pawns, where having to move can be the problem
+            if (allowNull && depth >= 3 && !inCheck && beta < Kenith.CHECKMATE_SCORE - 1000 && HasPieces(board, sideToMove))
+            {
+                int enPassant = board.enPassantSquare;
+                board.enPassantSquare = -1;
+                int nullScore;
+                try
+                {
+                    nullScore = -RunMinimax(board, depth - 3, -beta, -beta + 1, opponent, ply + 1, false);
+                }
+                finally
+                {
+                    board.enPassantSquare = enPassant;
+                }
+
+                if (nullScore >= beta)
+                    return beta;
+            }
+
             var allMoves = Game.GenerateAllLegalMoves(sideToMove, board);
             
             if (DateTime.UtcNow > Deadline)
@@ -52,7 +74,7 @@ namespace Game.Logic.Bot
             if (depth == 0)
                 return Quiescence(board, alpha, beta, sideToMove, 0, allMoves);
 
-            var orderedMoves = OrderMoves.OrderMovesList(allMoves, board);
+            var orderedMoves = OrderMoves.OrderMovesList(allMoves, board, ply);
             
             // try the best move from last time first
             if (tableMove != null)
@@ -89,7 +111,16 @@ namespace Game.Logic.Bot
                     int score;
                     try
                     {
-                        score = -RunMinimax(board, depth - 1, -beta, -alpha, opponentSide, ply + 1);
+                        bool reduce = depth >= 3 && i >= 3 && !inCheck && OrderMoves.IsQuiet(orderedMoves[i])
+                                      && !Game.IsKingInCheck(opponentSide, board);
+                        score = alpha + 1;
+
+                        if (reduce)
+                            score = -RunMinimax(board, depth - 2, -alpha - 1, -alpha, opponentSide, ply + 1);
+
+                        // search properly if it was not reduced, or turned out to be good
+                        if (score > alpha)
+                            score = -RunMinimax(board, depth - 1, -beta, -alpha, opponentSide, ply + 1);
                     }
                     finally
                     {
@@ -108,6 +139,8 @@ namespace Game.Logic.Bot
                         alpha = score;
                     
                     prune = (alpha >= beta) ? true : false;
+                    if (prune)
+                        OrderMoves.RecordCutoff(orderedMoves[i], depth, ply);
                 }
             }
             searchPath.Remove(key);
@@ -119,6 +152,19 @@ namespace Game.Logic.Bot
             TranspositionTable.Store(key, depth, maxScore, type, bestMove, ply);
 
             return maxScore;
+        }
+
+        private static bool HasPieces(Board board, char side)
+        {
+            int colour = side == 'w' ? Pieces.WHITE : Pieces.BLACK;
+
+            for (int i = 0; i < 64; i++)
+            {
+                int piece = board.gameBoard[i] * colour;
+                if (piece >= Pieces.KNIGHT && piece <= Pieces.ROOK)
+                    return true;
+            }
+            return false;
         }
 
         public static int Quiescence(Board board, int alpha, int beta, char sideToMove, int extra = 0, List<Move.MoveInfo> allMoves = null)

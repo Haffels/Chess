@@ -2,7 +2,40 @@ namespace Game.Logic.Bot
 {
     public class OrderMoves
     {
-        public static List<Move.MoveInfo> OrderMovesList(List<Move.MoveInfo> moves, Board board)
+        private static readonly Move.MoveInfo[,] killers = new Move.MoveInfo[128, 2];
+        private static readonly int[,] history = new int[64, 64];
+
+        public static void Clear()
+        {
+            Array.Clear(killers);
+            Array.Clear(history);
+        }
+
+        public static bool IsQuiet(Move.MoveInfo m)
+        {
+            return m.moveType != Move.MoveType.Capture && m.moveType != Move.MoveType.PromotionCapture &&
+                   m.moveType != Move.MoveType.Promotion && m.moveType != Move.MoveType.EnPassant;
+        }
+
+        public static void RecordCutoff(Move.MoveInfo m, int depth, int ply)
+        {
+            if (!IsQuiet(m) || ply >= 128)
+                return;
+
+            if (!Same(killers[ply, 0], m))
+            {
+                killers[ply, 1] = killers[ply, 0];
+                killers[ply, 0] = m;
+            }
+            history[m.from, m.to] = Math.Min(history[m.from, m.to] + depth * depth, 6000);
+        }
+
+        private static bool Same(Move.MoveInfo a, Move.MoveInfo b)
+        {
+            return a != null && a.from == b.from && a.to == b.to;
+        }
+
+        public static List<Move.MoveInfo> OrderMovesList(List<Move.MoveInfo> moves, Board board, int ply = -1)
         {
             int[] scores = new int[moves.Count];
 
@@ -29,6 +62,16 @@ namespace Game.Logic.Bot
                     
                     score += victimValue * 10 - attackerValue;
                 }
+                // order: captures and promotions, then killers, then history
+                if (!IsQuiet(m))
+                    score += 10000;
+                else if (ply >= 0 && ply < 128)
+                {
+                    if (Same(killers[ply, 0], m)) score += 8000;
+                    else if (Same(killers[ply, 1], m)) score += 7000;
+                    else score += history[m.from, m.to];
+                }
+
                 scores[i] = score;
             }
             

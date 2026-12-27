@@ -39,6 +39,7 @@ namespace Game.Logic.Bot
             score += EvaluateKingSafety(board, 'w') - EvaluateKingSafety(board, 'b');
             score += EvaluatePawnStructure(board);
             score += EvaluateCastling(board);
+            score += MopUp(board, sideToMove);
             
             return sideToMove == 'w' ? score : -score;
         }
@@ -149,6 +150,34 @@ namespace Game.Logic.Bot
                 default:
                     return 0;
             }
+        }
+        
+        private static int MopUp(Board board, char sideToMove)
+        {
+            int whiteKing = 0, blackKing = 0;
+            int whitePieces = 0, blackPieces = 0;
+
+            for (int i = 0; i < 64; i++)
+            {
+                int piece = board.gameBoard[i];
+
+                if (piece == Pieces.KING * Pieces.WHITE) whiteKing = i;
+                else if (piece == Pieces.KING * Pieces.BLACK) blackKing = i;
+                else if (piece > 0) whitePieces++;
+                else if (piece < 0) blackPieces++;
+            }
+            
+            if ((whitePieces == 0) == (blackPieces == 0))
+                return 0;
+
+            bool whiteWinning = blackPieces == 0;
+            int loser = whiteWinning ? blackKing : whiteKing;
+
+            int fromCentre = Math.Max(3 - loser % 8, loser % 8 - 4) + Math.Max(3 - loser / 8, loser / 8 - 4);
+            int apart = Math.Abs(whiteKing % 8 - blackKing % 8) + Math.Abs(whiteKing / 8 - blackKing / 8);
+            int bonus = 40 * fromCentre + 20 * (14 - apart);
+
+            return whiteWinning == (sideToMove == 'w') ? bonus : -bonus;
         }
     }
 }

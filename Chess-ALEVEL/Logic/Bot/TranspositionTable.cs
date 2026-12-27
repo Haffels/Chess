@@ -20,6 +20,7 @@ namespace Game.Logic.Bot
         public static void Clear()
         {
             Array.Clear(entries);
+            OrderMoves.Clear();
         }
 
         public static bool TryGet(ulong key, out Entry entry)
