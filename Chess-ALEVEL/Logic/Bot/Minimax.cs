@@ -11,7 +11,7 @@ namespace Game.Logic.Bot
             if (DateTime.UtcNow > Deadline)
                 throw new TimeoutException();
 
-            // going back to an earlier position is scored as a draw
+
             ulong key = Zobrist.ComputeKey(board, sideToMove);
             if (Game.HasOccurred(key) || searchPath.Contains(key))
                 return Kenith.STALEMATE_SCORE;
@@ -27,7 +27,7 @@ namespace Game.Logic.Bot
                     tableMove = entry.bestMove;
                     int tableScore = TranspositionTable.ReadScore(entry, ply);
 
-                    // only trust the score if it was searched at least this deep
+
                     if (entry.depth >= depth &&
                         (entry.type == TranspositionTable.ScoreType.Exact ||
                          (entry.type == TranspositionTable.ScoreType.AtLeast && tableScore >= beta) ||
@@ -38,9 +38,7 @@ namespace Game.Logic.Bot
 
             char opponent = sideToMove == 'w' ? 'b' : 'w';
             bool inCheck = depth >= 3 && Game.IsKingInCheck(sideToMove, board);
-
-            // null move: if passing is still good enough to beat beta, a real move will be too.
-            // not used in check, or with only pawns, where having to move can be the problem
+            
             if (allowNull && depth >= 3 && !inCheck && beta < Kenith.CHECKMATE_SCORE - 1000 && HasPieces(board, sideToMove))
             {
                 int enPassant = board.enPassantSquare;
@@ -76,7 +74,7 @@ namespace Game.Logic.Bot
 
             var orderedMoves = OrderMoves.OrderMovesList(allMoves, board, ply);
             
-            // try the best move from last time first
+
             if (tableMove != null)
             {
                 int index = orderedMoves.FindIndex(m => m.from == tableMove.from && m.to == tableMove.to);

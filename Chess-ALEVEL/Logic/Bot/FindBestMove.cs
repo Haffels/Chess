@@ -3,7 +3,7 @@ namespace Game.Logic.Bot
     public class FindBestMove
     {
         //change here
-        public static Move.MoveInfo FindBestMoveNow(char sideToMove, Board board, int timeMs = 4000)
+        public static Move.MoveInfo FindBestMoveNow(char sideToMove, Board board, int timeMs = 4319)
         {
             var allMoves = Game.GenerateAllLegalMoves(sideToMove, board);
 
