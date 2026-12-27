@@ -10,7 +10,8 @@ namespace Game.Logic.Bot
             {
                 int piece = board.gameBoard[i];
 
-                if (piece != Pieces.NO_PIECE && Math.Abs(piece) != Pieces.EN_PASSANT_MARKER)
+                // if (piece != Pieces.NO_PIECE && Math.Abs(piece) != Pieces.EN_PASSANT_MARKER)
+                if (piece != Pieces.NO_PIECE)
                 {
                     int pieceType = Math.Abs(piece);
                     int pieceValue = Kenith.pieceValues.ContainsKey(pieceType) ? Kenith.pieceValues[pieceType] : 0;
@@ -93,9 +94,11 @@ namespace Game.Logic.Bot
                 {
                     int piece = board.gameBoard[pos];
                     
-                    if (side == 'w' && piece > 0 && piece != Pieces.EN_PASSANT_MARKER)  
+                    // if (side == 'w' && piece > 0 && piece != Pieces.EN_PASSANT_MARKER)  
+                    if (side == 'w' && piece > 0)  
                         safety += 5;
-                    else if (side == 'b' && piece < 0 && piece != -Pieces.EN_PASSANT_MARKER) 
+                    // else if (side == 'b' && piece < 0 && piece != -Pieces.EN_PASSANT_MARKER) 
+                    else if (side == 'b' && piece < 0) 
                         safety += 5;
                 }
             }

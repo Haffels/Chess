@@ -10,7 +10,7 @@ namespace Game.Logic
         public const int ROOK = 5;
         public const int KING = 6;
 
-        public const int EN_PASSANT_MARKER = 10;
+        // public const int EN_PASSANT_MARKER = 10;
 
         public const int WHITE = 1;
         public const int BLACK = -1;

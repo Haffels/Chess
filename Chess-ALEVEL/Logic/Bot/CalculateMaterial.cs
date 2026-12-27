@@ -10,7 +10,8 @@ namespace Game.Logic.Bot
             {
                 int piece = board.gameBoard[i];
 
-                if (piece != Pieces.NO_PIECE && Math.Abs(piece) != Pieces.EN_PASSANT_MARKER)
+                // if (piece != Pieces.NO_PIECE && Math.Abs(piece) != Pieces.EN_PASSANT_MARKER)
+                if (piece != Pieces.NO_PIECE)
                 {
                     int pieceType = Math.Abs(piece);
 

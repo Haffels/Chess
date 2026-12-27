@@ -7,8 +7,8 @@ namespace Game.Logic
 
         public static void Main()
         {
-            string startFen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
-            // string startFen = "7k/5Q2/6K1/8/8/8/8/8 w - - 0 1";
+            // string startFen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+            string startFen = "8/2P5/8/8/8/3k4/8/K7 w - - 0 1";
             Board newBoard = new Board();
             FenLoader.ReadFenAndLoad(startFen, newBoard);
 

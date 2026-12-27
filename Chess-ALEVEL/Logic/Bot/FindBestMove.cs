@@ -16,6 +16,8 @@ namespace Game.Logic.Bot
             char opponentSide = sideToMove == 'w' ? 'b' : 'w';
             DateTime endTime = DateTime.UtcNow.AddMilliseconds(timeMs);
 
+            TranspositionTable.Clear();
+
             try
             {
                 for (int depth = 1; depth <= Kenith.MAX_DEPTH; depth++)
@@ -30,10 +32,19 @@ namespace Game.Logic.Bot
 
                     for (int i = 0; i < orderedMoves.Count; i++)
                     {
-                        Board tempBoard = board.Clone();
-                        ApplyMove.ApplyMoveToBoard(tempBoard, orderedMoves[i]);
+                        // Board tempBoard = board.Clone();
+                        // ApplyMove.ApplyMoveToBoard(tempBoard, orderedMoves[i]);
 
-                        int score = -Minimax.RunMinimax(tempBoard, depth - 1, -beta, -alpha, opponentSide);
+                        var undo = ApplyMove.MakeMove(board, orderedMoves[i]);
+                        int score;
+                        try
+                        {
+                            score = -Minimax.RunMinimax(board, depth - 1, -beta, -alpha, opponentSide);
+                        }
+                        finally
+                        {
+                            ApplyMove.UndoMove(board, orderedMoves[i], undo);
+                        }
 
                         if (score > bestScore)
                         {

@@ -1,4 +1,4 @@
-using System.Reflection;
+// using System.Reflection;
 
 namespace Game.Logic
 {
@@ -11,13 +11,13 @@ namespace Game.Logic
             gameBoard = new int[64];
         }
 
-        public Board Clone()
-        {
-            var copy = new Board();
-            copy.enPassantSquare = enPassantSquare;
-            copy.gameBoard = (int[])this.gameBoard.Clone();
-            return copy;
-        }
+        // public Board Clone()
+        // {
+            // var copy = new Board();
+            // copy.enPassantSquare = enPassantSquare;
+            // copy.gameBoard = (int[])this.gameBoard.Clone();
+            // return copy;
+        // }
 
         public void PrintBoard(char userSide)
         {

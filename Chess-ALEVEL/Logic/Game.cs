@@ -1,9 +1,16 @@
+using Game.Logic.Bot;
 namespace Game.Logic
 {
     public class Game
     {
         private static List<string> positionHistory = new List<string>();
         private static int halfMoveClock;
+        private static HashSet<ulong> positionKeys = new HashSet<ulong>();
+
+        public static bool HasOccurred(ulong key)
+        {
+            return positionKeys.Contains(key);
+        }
 
         public static void RecordMove(Board board, Move.MoveInfo move, bool isPawnMove, bool isCapture)
         {
@@ -13,6 +20,10 @@ namespace Game.Logic
                 halfMoveClock++;
             
             positionHistory.Add(BoardToString(board));
+
+            // the piece that just moved tells us whose turn it is now
+            char nextSide = PieceHelpers.IsWhite(board.gameBoard[move.to]) ? 'b' : 'w';
+            positionKeys.Add(Zobrist.ComputeKey(board, nextSide));
         }
 
         private static string BoardToString(Board board)
@@ -52,7 +63,8 @@ namespace Game.Logic
             {
                 int piece = board.gameBoard[i];
                 
-                bool playablePiece = piece != Pieces.NO_PIECE && Math.Abs(piece) != Pieces.EN_PASSANT_MARKER;
+                // bool playablePiece = piece != Pieces.NO_PIECE && Math.Abs(piece) != Pieces.EN_PASSANT_MARKER;
+                bool playablePiece = piece != Pieces.NO_PIECE;
                 bool isWhitePiece = piece > 0;
                 bool isOwnPiece = (sideToMove == 'w' && isWhitePiece) || (sideToMove == 'b' && !isWhitePiece);
 
@@ -98,18 +110,23 @@ namespace Game.Logic
 
         public static bool WillKingBeInCheck(char sideToMove, Board board, Move.MoveInfo move)
         {
-            Board tempBoard = board.Clone();
-            tempBoard.gameBoard[move.to] = tempBoard.gameBoard[move.from];
-            tempBoard.gameBoard[move.from] = Pieces.NO_PIECE;
+            // Board tempBoard = board.Clone();
+            // tempBoard.gameBoard[move.to] = tempBoard.gameBoard[move.from];
+            // tempBoard.gameBoard[move.from] = Pieces.NO_PIECE;
             
-            if (move.moveType == Move.MoveType.EnPassant)
-            {
-                int movingPiece = tempBoard.gameBoard[move.to];
-                int capturedPawnSquare = PieceHelpers.IsWhite(movingPiece) ? move.to - 8 : move.to + 8;
-                tempBoard.gameBoard[capturedPawnSquare] = Pieces.NO_PIECE;
-            }
+            // if (move.moveType == Move.MoveType.EnPassant)
+            // {
+                // int movingPiece = tempBoard.gameBoard[move.to];
+                // int capturedPawnSquare = PieceHelpers.IsWhite(movingPiece) ? move.to - 8 : move.to + 8;
+                // tempBoard.gameBoard[capturedPawnSquare] = Pieces.NO_PIECE;
+            // }
             
-            return IsKingInCheck(sideToMove, tempBoard);
+            // return IsKingInCheck(sideToMove, tempBoard);
+            var undo = ApplyMove.MakeMove(board, move);
+            bool inCheck = IsKingInCheck(sideToMove, board);
+            ApplyMove.UndoMove(board, move, undo);
+
+            return inCheck;
         }
 
         public static List<Move.MoveInfo> GetLegalMovesForPiece(char sideToMove, Board board, int pieceIndex)
@@ -124,15 +141,30 @@ namespace Game.Logic
                 {
                     int passThroughSquare = move.to > move.from ? move.from + 1 : move.from - 1;
 
-                    Board tempBoard1 = board.Clone();
-                    tempBoard1.gameBoard[passThroughSquare] = tempBoard1.gameBoard[move.from];
-                    tempBoard1.gameBoard[move.from] = Pieces.NO_PIECE;
+                    // Board tempBoard1 = board.Clone();
+                    // tempBoard1.gameBoard[passThroughSquare] = tempBoard1.gameBoard[move.from];
+                    // tempBoard1.gameBoard[move.from] = Pieces.NO_PIECE;
 
-                    Board tempBoard2 = board.Clone();
-                    tempBoard2.gameBoard[move.to] = tempBoard2.gameBoard[move.from];
-                    tempBoard2.gameBoard[move.from] = Pieces.NO_PIECE;
+                    // Board tempBoard2 = board.Clone();
+                    // tempBoard2.gameBoard[move.to] = tempBoard2.gameBoard[move.from];
+                    // tempBoard2.gameBoard[move.from] = Pieces.NO_PIECE;
 
-                    if (!IsKingInCheck(sideToMove, board) && !IsKingInCheck(sideToMove, tempBoard1) && !IsKingInCheck(sideToMove, tempBoard2))
+                    // if (!IsKingInCheck(sideToMove, board) && !IsKingInCheck(sideToMove, tempBoard1) && !IsKingInCheck(sideToMove, tempBoard2))
+                    int king = board.gameBoard[move.from];
+                    bool inCheck = IsKingInCheck(sideToMove, board);
+
+                    // try the king on the square it passes through, then where it lands
+                    board.gameBoard[move.from] = Pieces.NO_PIECE;
+                    board.gameBoard[passThroughSquare] = king;
+                    bool throughCheck = IsKingInCheck(sideToMove, board);
+                    board.gameBoard[passThroughSquare] = Pieces.NO_PIECE;
+
+                    board.gameBoard[move.to] = king;
+                    bool endInCheck = IsKingInCheck(sideToMove, board);
+                    board.gameBoard[move.to] = Pieces.NO_PIECE;
+                    board.gameBoard[move.from] = king;
+
+                    if (!inCheck && !throughCheck && !endInCheck)
                         legalMoves.Add(move);
                 }
                 else
